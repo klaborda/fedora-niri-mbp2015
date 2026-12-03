@@ -28,24 +28,27 @@ sudo dnf install -y lorax pykickstart   # already done on this machine
 
 Recommended path: overlay the kickstart onto the stock Everything ISO with
 `mkksiso` (ships with lorax). Fast, and the ISO's boot structure stays stock —
-which is what keeps Ventoy happy.
+which is what keeps Ventoy happy. `mkksiso` also updates the boot entries
+itself: when you `--add` a kickstart it sets `inst.ks` to point at it, so no
+manual `--cmdline` is needed.
 
 ```bash
-# Get the ISO's volume label first — the inst.ks path depends on it
-blkid -s LABEL -o value Fedora-Everything-netinst-x86_64-45*.iso
+mkdir -p out
 
 sudo mkksiso \
   --add booting/ks.cfg \
-  --cmdline "inst.ks=hd:LABEL:<VOLLABEL>:/ks.cfg" \
   Fedora-Everything-netinst-x86_64-45*.iso \
-  ../out/f45-mbp-niri.iso
+  out/f45-mbp-niri.iso
 ```
+
+Or just run `./build-iso.sh`, which does the validation, TODO guard, ISO
+fetch and mkksiso call in one step.
 
 <details>
 <summary>Alternative: full lorax rebuild</summary>
 
 You can also rebuild the boot.iso from scratch with lorax
-(`sudo lorax -p Fedora -v 45 -r 45 --isolib ../out --iso-only ...`), then run
+(`sudo lorax -p Fedora -v 45 -r 45 --isolib out --iso-only ...`), then run
 `mkksiso` on the result. It only makes sense if you need to modify the
 installer environment itself; for package selection the kickstart overlay is
 equivalent and minutes faster.

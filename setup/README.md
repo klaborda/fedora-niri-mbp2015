@@ -44,9 +44,9 @@ sudo dnf install xdg-user-dirs && xdg-user-dirs-update
 ```bash
 sudo dnf copr enable duxlabs/dms
 sudo dnf copr enable duxlabs/dux-repo
+sudo dnf copr enable yalter/niri   # optional: newer niri builds than Fedora ships
 
-sudo dnf install -y libwayland-server golang   # go toolchain for quickshell deps
-sudo dnf install -y alacritty git accountsservice
+sudo dnf install -y libwayland-server golang   # go toolchain for quickshell depssudo dnf install -y alacritty git accountsservice
 sudo dnf install -y --setopt=install_weak_deps=False niri
 sudo dnf install -y dms quickshell matugen
 sudo dnf install -y dms dux-greeter            # greetd greeter

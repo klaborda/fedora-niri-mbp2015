@@ -50,8 +50,8 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now wifi-pre-sleep.service wifi-post-resume.service
 ```
 
-Verify the module path first (`modinfo -n brcmfmac` may be `/lib/modules/...`
-instead of `/usr/sbin/`) and test a suspend/resume cycle:
+Both units use `/usr/sbin/modprobe` — confirm it exists on your unit
+(`command -v modprobe`), then test a suspend/resume cycle:
 
 ```bash
 modinfo -n brcmfmac
