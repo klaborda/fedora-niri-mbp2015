@@ -54,7 +54,7 @@ Both units use `/usr/sbin/modprobe` — confirm it exists on your unit
 (`command -v modprobe`), then test a suspend/resume cycle:
 
 ```bash
-modinfo -n brcmfmac
+command -v modprobe
 systemctl suspend   # then wake and check: nmcli device status
 ```
 
