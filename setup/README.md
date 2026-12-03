@@ -76,8 +76,7 @@ sudo authselect enable-feature with-pam-gnome-keyring
 Audio (PipeWire — verify user services after login):
 
 ```bash
-sudo dnf group upgrade multimedia --exclude=PackageKit-gstreamer-plugin
-sudo dnf install pipewire pipewire-pulseaudio pipewire-alsa wireplumber
+sudo dnf install pipewire-pulseaudio pipewire-alsa wireplumber alsa-sof-firmware
 systemctl --user enable --now pipewire pipewire-pulse wireplumber
 ```
 
@@ -128,6 +127,7 @@ sudo dnf install steam
 
 # Dev tools
 sudo dnf install chezmoi zoxide rustup
+sudo dnf install -y neovim python3-neovim fd-find
 ```
 
 ### Script installs
@@ -162,12 +162,14 @@ Unattended updates via dnf5:
 sudo dnf install -y dnf5-plugin-automatic
 ```
 
-`/etc/dnf/automatic.conf`:
+`/etc/dnf/automatic.conf` (as configured on this machine):
 
 ```ini
 [commands]
 apply_updates = yes
+download_updates = yes
 upgrade_type = default
+reboot = when-needed
 ```
 
 ```bash
