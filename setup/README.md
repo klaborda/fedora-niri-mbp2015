@@ -1,0 +1,175 @@
+# Setup guide
+
+Base guide followed: [Minimal Fedora install with Niri + DuxShell (DankMaterialShell)](https://dev.to/pizidavi/minimal-fedora-install-with-niri-dankmaterialshell-34md) — adapted where noted. Everything below reflects what was actually run on this machine; all commands assume Fedora 45 x86_64 on the MacBookPro12,1.
+
+## 1. Base system
+
+Start from the **Fedora 45 Everything ISO** minimal install (no desktop groups), then tune dnf:
+
+```ini
+# /etc/dnf/dnf.conf
+[main]
+max_parallel_downloads=10
+defaultyes=True
+```
+
+Enable RPM Fusion (needed for codecs and `steam` later):
+
+```bash
+sudo dnf install \
+  https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
+  https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
+```
+
+Update everything:
+
+```bash
+sudo dnf group upgrade core
+sudo dnf upgrade --refresh
+```
+
+Wi-Fi + core tools/firmware:
+
+```bash
+sudo dnf install NetworkManager-wifi wpa_supplicant
+sudo systemctl enable --now NetworkManager
+sudo dnf install which wget curl pciutils usbutils linux-firmware fuse fuse-libs
+sudo dnf install xdg-user-dirs && xdg-user-dirs-update
+```
+
+## 2. Desktop: niri + DMS
+
+> Deviation from the base guide: niri and DMS are installed as **dnf packages from COPRs**, not via the `install.duxlabs.dev` curl script. Same result, package-manager-managed.
+
+```bash
+sudo dnf copr enable duxlabs/dms
+sudo dnf copr enable duxlabs/dux-repo
+
+sudo dnf install -y libwayland-server golang   # go toolchain for quickshell deps
+sudo dnf install -y alacritty git accountsservice
+sudo dnf install -y --setopt=install_weak_deps=False niri
+sudo dnf install -y dms quickshell matugen
+sudo dnf install -y dms dux-greeter            # greetd greeter
+```
+
+`niri` comes from the Fedora repos (the `yalter:niri` COPR is also enabled for newer builds). Set the graphical target and reboot:
+
+```bash
+sudo systemctl set-default graphical.target
+```
+
+## 3. Core functionality
+
+Portals (screenshots, screencast, file picker):
+
+```bash
+sudo dnf install xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk xdg-desktop-portal-wlr
+```
+
+Keyring + PAM auto-unlock:
+
+```bash
+sudo dnf install gnome-keyring gnome-keyring-pam seahorse
+sudo authselect enable-feature with-pam-gnome-keyring
+```
+
+Audio (PipeWire — verify user services after login):
+
+```bash
+sudo dnf group upgrade multimedia --exclude=PackageKit-gstreamer-plugin
+sudo dnf install pipewire pipewire-pulseaudio pipewire-alsa wireplumber
+systemctl --user enable --now pipewire pipewire-pulse wireplumber
+```
+
+GPU (Iris 655 iGPU — no dGPU on this unit):
+
+```bash
+sudo dnf install mesa-dri-drivers mesa-vulkan-drivers mesa-libGL mesa-demos
+glxinfo | grep "OpenGL renderer"
+```
+
+## 4. Daily apps
+
+```bash
+sudo dnf install nautilus sushi nautilus-python      # file manager + quick preview
+sudo dnf swap ffmpeg-free ffmpeg --allowerasing      # full H.264 codecs (RPM Fusion)
+sudo dnf install flatpak
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo dnf install gnome-disk-utility btrfs-assistant
+sudo dnf install fastfetch gammastep
+sudo dnf install cups cups-pk-helper && sudo systemctl enable --now cups
+sudo dnf install power-profiles-daemon               # see ../macbook/ for power strategy
+```
+
+## 5. Third-party layer
+
+### Third-party dnf repos
+
+```bash
+# librewolf — repo file from https://librewolf.net/installation/ into /etc/yum.repos.d/librewolf.repo
+sudo dnf install librewolf
+
+# gh — GitHub CLI repo file into /etc/yum.repos.d/gh-cli.repo
+sudo dnf install gh
+```
+
+### COPR packages
+
+```bash
+# Helium browser (official COPR from imput; no flatpak by design)
+sudo dnf copr enable imput/helium
+sudo dnf install helium-bin
+
+# Flatseal is in the Fedora repos — dnf, not flatpak
+sudo dnf install flatseal
+
+# Gaming
+sudo dnf install steam
+
+# Dev tools
+sudo dnf install chezmoi zoxide rustup
+```
+
+### Script installs
+
+```bash
+# opencode
+curl -fsSL https://opencode.ai/install | bash
+
+# herdr — installed via its install script; re-run from the herdr project repo
+```
+
+### chezmoi + dotfiles
+
+```bash
+chezmoi init --apply https://github.com/klaborda/dotfiles.git
+```
+
+### Flatpaks
+
+```bash
+flatpak install flathub com.vysp3r.ProtonPlus       # Proton/compat tool manager
+flatpak install flathub it.mijorus.gearlever        # AppImage manager
+flatpak install flathub md.obsidian.Obsidian
+flatpak install flathub com.github.marktext.marktext
+```
+
+## 6. System automation
+
+Unattended updates via dnf5:
+
+```bash
+sudo dnf install -y dnf5-plugin-automatic
+```
+
+`/etc/dnf/automatic.conf`:
+
+```ini
+[commands]
+apply_updates = yes
+upgrade_type = default
+```
+
+```bash
+sudo systemctl enable --now dnf5-automatic.timer
+```
