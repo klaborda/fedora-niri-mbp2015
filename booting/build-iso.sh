@@ -15,6 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KS="$SCRIPT_DIR/ks.cfg"
 OUT_DIR="$(dirname "$SCRIPT_DIR")/out"
 OUT_ISO="$OUT_DIR/f45-mbp-niri.iso"
+LOG_DIR="$OUT_DIR/logs"
 BASE_URL="https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/iso"
 ISO_SEARCH=(/var/lib/libvirt/images/Fedora-Everything-netinst-x86_64-45*.iso \
             "$SCRIPT_DIR"/Fedora-Everything-netinst-x86_64-45*.iso \
@@ -23,6 +24,13 @@ ISO_SEARCH=(/var/lib/libvirt/images/Fedora-Everything-netinst-x86_64-45*.iso \
 
 die() { echo "build-iso: ERROR: $*" >&2; exit 1; }
 info() { echo "build-iso: $*"; }
+
+# Mirror all output (stdout + stderr, including sudo/mkksiso noise) into a
+# timestamped log so a failed build can be debugged afterwards.
+mkdir -p "$LOG_DIR"
+LOG="$LOG_DIR/build-$(date +%Y%m%d-%H%M%S).log"
+exec > >(tee "$LOG") 2>&1
+info "logging to $LOG"
 
 # Find a local Everything ISO; download into out/ if none exists.
 find_iso() {
