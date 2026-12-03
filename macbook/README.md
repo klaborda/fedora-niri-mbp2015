@@ -18,7 +18,6 @@ Two systemd units, installed as root:
 [Unit]
 Description=Unload brcmfmac before sleep
 Before=sleep.target
-WantedBy=sleep.target
 
 [Service]
 Type=oneshot
