@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KS="$SCRIPT_DIR/ks.cfg"
 OUT_DIR="$(dirname "$SCRIPT_DIR")/out"
 OUT_ISO="$OUT_DIR/f45-mbp-niri.iso"
-ISO_URL="https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/iso/Fedora-Everything-netinst-x86_64-45-1.6.iso"
+BASE_URL="https://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/iso"
 ISO_SEARCH=(/var/lib/libvirt/images/Fedora-Everything-netinst-x86_64-45*.iso \
             "$SCRIPT_DIR"/Fedora-Everything-netinst-x86_64-45*.iso \
             "$OUT_DIR"/Fedora-Everything-netinst-x86_64-45*.iso \
@@ -35,11 +35,22 @@ find_iso() {
     echo ""
 }
 
+# Resolve the current netinst filename from the mirror index; a pinned
+# respin number (e.g. 45-1.6) 404s as soon as upstream respins.
+resolve_iso_url() {
+    curl -sL "$BASE_URL/" | grep -oE 'href="[^"]*\.iso"' | \
+        sed -E 's/^href=".*\///; s/"$//' | grep -E "^Fedora-Everything-netinst-x86_64-45" | \
+        sort -V | tail -1 | xargs -r -I{} echo "$BASE_URL/{}"
+}
+
 download_iso() {
-    local dest="$OUT_DIR/$(basename "$ISO_URL")"
-    info "Downloading Fedora 45 Everything ISO (~700 MB) ..."
+    local url dest
+    url="$(resolve_iso_url)"
+    [ -n "$url" ] || die "no Fedora 45 Everything netinst ISO found at $BASE_URL/"
+    dest="$OUT_DIR/$(basename "$url")"
+    info "Downloading $(basename "$url") (~700 MB) ..."
     mkdir -p "$OUT_DIR"
-    curl -fL --retry 3 -o "$dest" "$ISO_URL" || die "download failed from $ISO_URL"
+    curl -fL --retry 3 -o "$dest" "$url" || die "download failed from $url"
     echo "$dest"
 }
 
