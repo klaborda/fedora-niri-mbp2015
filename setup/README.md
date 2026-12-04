@@ -134,7 +134,9 @@ sudo dnf install prismlauncher
 # Dev tools
 sudo dnf install chezmoi zoxide rustup
 sudo dnf install -y neovim python3-neovim fd-find
-sudo dnf install clojure   # REPL only (/usr/bin/clojure); no official clj CLI in Fedora
+sudo dnf install rlwrap   # line-editing wrapper for `clj` (below); Fedora's own
+                          # clojure package ships only a bare REPL wrapper — the
+                          # official CLI is script-installed instead (see below)
 ```
 
 ### Script installs
@@ -154,6 +156,12 @@ chmod +x install && sudo ./install --dir /usr/local/bin && rm install
 sudo curl -o /usr/local/bin/lein https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein
 sudo chmod +x /usr/local/bin/lein
 lein version   # triggers the jar download on first run
+
+# Official Clojure CLI (`clj` / deps.edn tooling) — Fedora's clojure package
+# ships only a bare REPL, so install the real CLI from Clojure's own installer.
+# Pin the version; check https://clojure.org/releases/tools for the latest.
+curl -O https://download.clojure.org/install/linux-install-1.12.8.1686.sh
+chmod +x linux-install-1.12.8.1686.sh && sudo ./linux-install-1.12.8.1686.sh && rm linux-install-1.12.8.1686.sh
 ```
 
 ### chezmoi + dotfiles
