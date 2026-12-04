@@ -10,47 +10,23 @@ this generation: after suspend/resume the firmware does not come back and the
 interface disappears until a full reboot. The fix is to unload the module
 before sleep and reload it after resume, plus restarting NetworkManager.
 
-Two systemd units, installed as root:
-
-`/etc/systemd/system/wifi-pre-sleep.service`
-
-```ini
-[Unit]
-Description=Unload brcmfmac before sleep
-Before=sleep.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/sbin/modprobe -r brcmfmac
-
-[Install]
-WantedBy=sleep.target
-```
-
-`/etc/systemd/system/wifi-post-resume.service`
-
-```ini
-[Unit]
-Description=Reload brcmfmac and NetworkManager after resume
-After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/sbin/modprobe brcmfmac
-ExecStart=/usr/bin/systemctl restart NetworkManager
-
-[Install]
-WantedBy=sleep.target
-```
-
-Enable both:
+Two systemd units, in this directory, installed as root into
+`/etc/systemd/system/`: [`wifi-pre-sleep.service`](wifi-pre-sleep.service)
+unloads the module before sleep,
+[`wifi-post-resume.service`](wifi-post-resume.service) reloads it and restarts
+NetworkManager after resume. Install and enable them:
 
 ```bash
+sudo cp wifi-pre-sleep.service wifi-post-resume.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now wifi-pre-sleep.service wifi-post-resume.service
+sudo systemctl enable wifi-pre-sleep.service wifi-post-resume.service
 ```
 
-Both units use `/usr/sbin/modprobe` — confirm it exists on your unit
+Note: no `--now` on the enable — starting `wifi-pre-sleep.service` directly
+runs `modprobe -r brcmfmac` and kills Wi-Fi on the spot. The units only fire
+from `sleep.target`.
+
+Both units use `/usr/bin/modprobe` — confirm it exists on your unit
 (`command -v modprobe`), then test a suspend/resume cycle:
 
 ```bash

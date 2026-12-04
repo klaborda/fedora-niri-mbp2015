@@ -1,0 +1,14 @@
+# Reload brcmfmac and NetworkManager after resume — BCM43602 Wi-Fi on
+# MacBookPro12,1. Install as root: /etc/systemd/system/wifi-post-resume.service
+# See macbook/README.md "Wi-Fi (brcmfmac) + suspend".
+[Unit]
+Description=Reload brcmfmac and NetworkManager after resume
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/modprobe brcmfmac
+ExecStart=/usr/bin/systemctl restart NetworkManager
+
+[Install]
+WantedBy=sleep.target

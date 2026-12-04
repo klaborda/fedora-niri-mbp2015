@@ -1,0 +1,13 @@
+# Unload brcmfmac before sleep — BCM43602 Wi-Fi on MacBookPro12,1.
+# Install as root: /etc/systemd/system/wifi-pre-sleep.service
+# See macbook/README.md "Wi-Fi (brcmfmac) + suspend".
+[Unit]
+Description=Unload brcmfmac before sleep
+Before=sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/modprobe -r brcmfmac
+
+[Install]
+WantedBy=sleep.target
