@@ -7,7 +7,7 @@ Before=sleep.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/modprobe -r brcmfmac
+ExecStart=/usr/bin/modprobe -r brcmfmac_wcc brcmfmac
 
 [Install]
 WantedBy=sleep.target

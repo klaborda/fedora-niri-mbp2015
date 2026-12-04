@@ -10,6 +10,10 @@ this generation: after suspend/resume the firmware does not come back and the
 interface disappears until a full reboot. The fix is to unload the module
 before sleep and reload it after resume, plus restarting NetworkManager.
 
+Modern kernels split brcmfmac into firmware-variant sub-modules; this card
+loads `brcmfmac_wcc`, which holds a reference on `brcmfmac` — unloading
+`brcmfmac` alone fails with "Module brcmfmac is in use", so both are listed.
+
 Two systemd units, in this directory, installed as root into
 `/etc/systemd/system/`: [`wifi-pre-sleep.service`](wifi-pre-sleep.service)
 unloads the module before sleep,
