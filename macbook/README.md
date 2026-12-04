@@ -41,6 +41,34 @@ systemctl suspend   # then wake and check: nmcli device status
 **verify on your unit**: if resume still drops the connection, add a second
 `ExecStart=/usr/bin/nmcli networking off` + `on` pair to the resume unit.
 
+## Bluetooth
+
+The BT half of the BCM43602 combo shows up as a separate USB device
+(`05ac:8290`, Apple Bluetooth Host Controller). The kernel side works with no
+extra steps: `btusb` binds it automatically and `hci0` comes up as a BCM20703.
+
+The only thing a minimal install misses is the userspace stack — `bluez-libs`
+gets pulled in as a dependency but `bluez` itself does not, so there is no
+`bluetoothd` and no `bluetoothctl`. Fix:
+
+```bash
+sudo dnf install bluez
+sudo systemctl enable --now bluetooth
+```
+
+Pairing a mouse: `bluetoothctl` → `power on`, `scan on`, then `pair`/`trust`/`connect` on the device address.
+
+Gotcha: DMS (quickshell) decides whether Bluetooth exists at session start.
+If `bluez` is installed mid-session, the DMS panel still shows no Bluetooth
+until the shell restarts: `systemctl --user restart dms.service`. Fresh ISO
+installs are unaffected since `bluez` is in the kickstart `%packages`.
+
+**Open question (hold until observed)**: BT devices may drop on suspend/resume,
+the same class of bug as the brcmfmac Wi-Fi issue above. Not seen yet on this
+unit. If the mouse stops working after a wake, check `rfkill list` and
+`bluetoothctl info <mac>` for `Connected: no` before reaching for a
+resume hook analogous to `wifi-post-resume.service`.
+
 ## Power saving
 
 `power-profiles-daemon` is installed (it's what DMS exposes in its UI). The
