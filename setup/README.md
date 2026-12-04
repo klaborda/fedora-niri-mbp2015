@@ -99,6 +99,7 @@ sudo dnf install gnome-disk-utility btrfs-assistant
 sudo dnf install fastfetch gammastep
 sudo dnf install cups cups-pk-helper && sudo systemctl enable --now cups
 sudo dnf install power-profiles-daemon               # see ../macbook/ for power strategy
+sudo dnf install tailscale && sudo systemctl enable --now tailscaled   # `sudo tailscale up` on first use
 ```
 
 ## 5. Third-party layer
@@ -126,9 +127,14 @@ sudo dnf install flatseal
 # Gaming
 sudo dnf install steam
 
+# Prism Launcher (Minecraft) — g3tchoo/prismlauncher COPR
+sudo dnf copr enable g3tchoo/prismlauncher
+sudo dnf install prismlauncher
+
 # Dev tools
 sudo dnf install chezmoi zoxide rustup
 sudo dnf install -y neovim python3-neovim fd-find
+sudo dnf install clojure   # REPL only (/usr/bin/clojure); no official clj CLI in Fedora
 ```
 
 ### Script installs
@@ -138,6 +144,16 @@ sudo dnf install -y neovim python3-neovim fd-find
 curl -fsSL https://opencode.ai/install | bash
 
 # herdr — installed via its install script; re-run from the herdr project repo
+
+# babashka — official installer, static binary into /usr/local/bin
+curl -sLO https://raw.githubusercontent.com/babashka/babashka/master/install
+chmod +x install && sudo ./install --dir /usr/local/bin && rm install
+
+# leiningen — wrapper script into /usr/local/bin; first run downloads the
+# standalone jar to ~/.lein/self-installs (per user)
+sudo curl -o /usr/local/bin/lein https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein
+sudo chmod +x /usr/local/bin/lein
+lein version   # triggers the jar download on first run
 ```
 
 ### chezmoi + dotfiles
