@@ -36,6 +36,7 @@ sudo systemctl enable --now NetworkManager
 sudo dnf install bluez && sudo systemctl enable --now bluetooth   # BlueZ is NOT pulled in as a dep; without it: no bluetoothd, no bluetoothctl
 sudo dnf install which wget curl pciutils usbutils linux-firmware fuse fuse-libs
 sudo dnf install tree sponge                         # sponge is in moreutils
+sudo dnf install rsync restic                        # file sync + backups
 sudo dnf install xdg-user-dirs && xdg-user-dirs-update
 ```
 
