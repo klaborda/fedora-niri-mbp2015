@@ -92,6 +92,7 @@ glxinfo | grep "OpenGL renderer"
 
 ```bash
 sudo dnf install nautilus sushi nautilus-python      # file manager + quick preview
+sudo dnf install gvfs-smb                            # SMB backend for nautilus network mounts (smb://)
 sudo dnf swap ffmpeg-free ffmpeg --allowerasing      # full H.264 codecs (RPM Fusion)
 sudo dnf install flatpak
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
