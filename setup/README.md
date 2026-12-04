@@ -223,7 +223,11 @@ reboot = when-needed
 sudo systemctl enable --now dnf5-automatic.timer
 ```
 
-## 7. NFS automounts (Optimus NAS)
+## 7. NFS automounts (Optimus NAS) — optional
+
+> **Optional.** Only relevant on a LAN with the Optimus Synology NAS. Skip this
+> whole section on any other machine — nothing else in this guide depends on
+> these mounts, and absent fstab entries cost nothing.
 
 Synology NAS at `Optimus.local` (192.168.86.5; SSH alias `optimus`, port 5678).
 Two NFSv4.1 automounts via fstab — systemd generates the mount/automount units,
