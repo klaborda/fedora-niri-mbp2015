@@ -75,6 +75,25 @@ sudo dnf install gnome-keyring gnome-keyring-pam seahorse
 sudo authselect enable-feature with-pam-gnome-keyring
 ```
 
+SSH agent — use OpenSSH's own agent, not gcr-ssh-agent. gcr's passphrase
+prompt (gcr-prompter) hangs indefinitely outside a GNOME session (e.g. niri),
+and each hung prompt wedges every subsequent ssh sign request until the
+stalled `ssh-add` children are killed. gnome-keyring still handles PAM
+unlock and seahorse secrets; it just must not be the SSH agent. Note that
+`gcr-ssh-agent.socket` may get enabled automatically when `gcr4` is pulled
+in as a dependency — the disable command below undoes that.
+
+```bash
+systemctl --user enable --now ssh-agent.socket
+systemctl --user disable --now gcr-ssh-agent.socket
+mkdir -p ~/.config/systemd/user/ssh-agent.socket.d
+printf '[Socket]\nExecStartPost=-/usr/bin/systemctl --user set-environment SSH_AUTH_SOCK=%%t/ssh-agent.socket\n' \
+  > ~/.config/systemd/user/ssh-agent.socket.d/env.conf
+```
+
+Plus `export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"` in `~/.bashrc`
+(handled by the dotfiles; the drop-in covers systemd user services).
+
 Audio (PipeWire — verify user services after login):
 
 ```bash
