@@ -7,7 +7,7 @@ on a MacBook Pro 2015.
 
 ## Machine facts
 
-| | |
+| Spec | Value |
 | --- | --- |
 | Model | MacBookPro12,1 (13", Early 2015) |
 | CPU | Intel Core i5-5257U (Broadwell, Iris 655) |
