@@ -139,6 +139,7 @@ sudo dnf install cups cups-pk-helper && sudo systemctl enable --now cups
 sudo dnf install power-profiles-daemon               # see ../macbook/ for power strategy
 sudo dnf install tailscale && sudo systemctl enable --now tailscaled   # `sudo tailscale up` on first use
 sudo dnf install rbw                                 # Bitwarden CLI (`rbw unlock` on first use)
+sudo dnf install discord                             # RPM Fusion nonfree
 ```
 
 ## 5. Third-party layer
