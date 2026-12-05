@@ -270,6 +270,40 @@ systemctl list-automounts           # both /mnt/optimus/ units, 10min timeout
 ls /mnt/optimus/MusicProduction     # triggers the mount (mount | grep optimus)
 ```
 
+## 8. restic backup of laptop dirs to NAS — optional
+
+Also optional, same NAS requirement as §7. Repo lives directly at
+`/mnt/optimus/backup-klaborda-laptop`. Backs up `~/code ~/Documents ~/obsidian
+~/Pictures ~/Wallpapers ~/Downloads`, excluding caches (`--exclude-caches`
+respects `CACHEDIR.TAG`), `*.iso`, `node_modules`, `.cache`, `__pycache__`,
+`.venv`, `target`, `.terraform`. `~/MusicProduction` is deliberately excluded —
+the NAS share is the source of truth for those files.
+
+Password + repo path live in `/etc/restic-laptop.env` (640 `root:klaborda`, not
+in git). **Copy `RESTIC_PASSWORD` into a password manager — losing it means
+losing all backups.**
+
+```bash
+sudo sh -c 'umask 077; p=$(head -c 24 /dev/urandom | base64); printf "RESTIC_REPOSITORY=/mnt/optimus/backup-klaborda-laptop\nRESTIC_PASSWORD=%s\n" "$p" > /etc/restic-laptop.env; chgrp klaborda /etc/restic-laptop.env; chmod 640 /etc/restic-laptop.env'
+set -a; . /etc/restic-laptop.env; restic -r "$RESTIC_REPOSITORY" init
+```
+
+Units are chezmoi-managed (`dot_config/systemd/user/restic-laptop-*` in the
+dotfiles repo): backup service + every-2h timer (`Persistent=true`), daily
+cleanup timer running `forget --prune` with retention `--keep-last 7
+--keep-hourly 24 --keep-daily 14 --keep-weekly 4 --keep-monthly 6`. Apply with
+`chezmoi apply --source ~/.local/share/chezmoi <targets>`, then
+`systemctl --user daemon-reload && systemctl --user enable --now
+restic-laptop-backup.timer restic-laptop-cleanup.timer`.
+
+Verify:
+
+```bash
+systemctl --user list-timers | grep restic
+systemctl --user start restic-laptop-backup.service   # one manual run
+restic -r /mnt/optimus/backup-klaborda-laptop snapshots
+```
+
 ## 8. Build toolchain & X testing tools (install on demand)
 
 > Not in the ISO. These are per-project build/test dependencies, cheap to
