@@ -69,6 +69,22 @@ Portals (screenshots, screencast, file picker):
 sudo dnf install xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk xdg-desktop-portal-wlr
 ```
 
+Screenshot / screen-recording tools (in the ISO `%packages`; keybinds live in
+the dotfiles at `~/.config/niri/dms/binds.kdl`):
+
+```bash
+sudo dnf install slurp wf-recorder
+```
+
+- Region screenshot: `Mod+Shift+S` (full: `Mod+Ctrl+Shift+S`, window:
+  `Mod+Alt+Shift+S`) — opens the DMS screenshot UI; files land in
+  `~/Pictures/Screenshots/` (niri `screenshot-path`).
+- Screen recording: `Mod+Ctrl+V` toggles full-screen recording,
+  `Mod+Ctrl+Shift+V` toggles region recording (drag a box with `slurp`).
+  Press the same key again to stop; files land in `~/Videos/` as
+  `Recording from <date>.mp4`. Video only, no audio. wf-recorder writes the
+  file only on stop, so an empty `~/Videos` mid-recording is normal.
+
 Keyring + PAM auto-unlock:
 
 ```bash
