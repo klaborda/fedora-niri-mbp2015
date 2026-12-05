@@ -36,7 +36,7 @@ sudo systemctl enable --now NetworkManager
 sudo dnf install bluez && sudo systemctl enable --now bluetooth   # BlueZ is NOT pulled in as a dep; without it: no bluetoothd, no bluetoothctl
 sudo dnf install which wget curl pciutils usbutils linux-firmware fuse fuse-libs
 sudo dnf install tree sponge                         # sponge is in moreutils
-sudo dnf install rsync restic                        # file sync + backups
+sudo dnf install rsync restic patch                  # file sync + backups + patch(1)
 sudo dnf install xdg-user-dirs && xdg-user-dirs-update
 ```
 
@@ -122,6 +122,7 @@ sudo dnf install fastfetch gammastep
 sudo dnf install cups cups-pk-helper && sudo systemctl enable --now cups
 sudo dnf install power-profiles-daemon               # see ../macbook/ for power strategy
 sudo dnf install tailscale && sudo systemctl enable --now tailscaled   # `sudo tailscale up` on first use
+sudo dnf install rbw                                 # Bitwarden CLI (`rbw unlock` on first use)
 ```
 
 ## 5. Third-party layer
@@ -267,4 +268,19 @@ Verify:
 showmount -e Optimus.local          # both /volume1/... shares listed
 systemctl list-automounts           # both /mnt/optimus/ units, 10min timeout
 ls /mnt/optimus/MusicProduction     # triggers the mount (mount | grep optimus)
+```
+
+## 8. Build toolchain & X testing tools (install on demand)
+
+> Not in the ISO. These are per-project build/test dependencies, cheap to
+> install when a project needs them; keeping them out of `%packages` keeps
+> the install lean. Recorded here so a fresh install can reproduce them.
+
+```bash
+# Build environment batch (2026-12-04): meson, Wine dev headers, XCB/DBus/systemd dev headers
+sudo dnf install meson wine-devel libxcb-devel xcb-util-wm-devel dbus-devel
+
+# X automation + nested-X testing (xdotool/wmctrl for window scripting;
+# Xephyr gives a nested X server, openbox a lightweight WM to drive in it)
+sudo dnf install xdotool wmctrl xorg-x11-server-Xephyr openbox
 ```
